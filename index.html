@@ -57,8 +57,7 @@ dialog .bar{padding:8px 0}
 /* 12-colour drifting dot glow. Strength: opacity below */
 #glow{position:fixed;inset:0;z-index:6;overflow:hidden;pointer-events:none;opacity:calc(.62*var(--fade,1));
  -webkit-mask:linear-gradient(#000 55%,#0000 90%);mask:linear-gradient(#000 55%,#0000 90%)}
-#glow i{position:absolute;inset:0;overflow:hidden;
- -webkit-mask:linear-gradient(90deg,#000,#0000 14%,#0000 86%,#000),linear-gradient(#000,#0000 20%);mask:linear-gradient(90deg,#000,#0000 14%,#0000 86%,#000),linear-gradient(#000,#0000 20%)}
+#glow i{position:absolute;inset:0;overflow:hidden;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cfilter id='b' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeGaussianBlur stdDeviation='1.6'/%3E%3C/filter%3E%3Cpath filter='url(%23b)' d='M-5-5H105V80C92 72 98 62 90 52S97 32 88 20C78 8 70 25 58 17S38 5 27 17S14 10 11 24S3 40 10 53S2 72-5 80Z'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cfilter id='b' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeGaussianBlur stdDeviation='1.6'/%3E%3C/filter%3E%3Cpath filter='url(%23b)' d='M-5-5H105V80C92 72 98 62 90 52S97 32 88 20C78 8 70 25 58 17S38 5 27 17S14 10 11 24S3 40 10 53S2 72-5 80Z'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
 #glow i::before,#glow i::after{content:"";position:absolute;top:0;left:0;bottom:0;right:0}
 #glow i::before{right:-1200px;background:linear-gradient(90deg,#ff9500,#ff6d3f,#ff2e2e,#ff0a54,#ff2d95,#d63cff,#7b3cff,#1f6bff,#00b7ff,#00e0a8,#6ee62a,#ffd000,#ff9500) 0 0/1200px 100%;
  -webkit-mask:radial-gradient(circle,#000 .8px,#0000 1.5px) 0 0/4px 4px;mask:radial-gradient(circle,#000 .8px,#0000 1.5px) 0 0/4px 4px;animation:driftX 30s linear infinite}
@@ -117,6 +116,8 @@ body::after,dialog[open]::after{content:"";position:fixed;inset:-50%;z-index:9;p
 #pin{justify-content:center;align-items:center;gap:14px;text-align:center}
 #pin h2{margin:0}
 #code{font:24px Manrope,sans-serif;text-align:center;letter-spacing:.3em;width:min(280px,80vw);padding:10px;background:var(--surface);color:var(--text);border:1px solid var(--muted);border-radius:8px}
+.save{display:inline-block;font:500 12px Manrope,sans-serif;padding:8px 12px;margin-top:4px;border:1px solid currentColor;border-radius:20px;opacity:.75}
+@media(pointer:coarse){body::after,dialog[open]::after,#glow i::after{display:none}.rv{filter:none}#hero::before{animation:none}}
 </style>
 </head>
 <body>
@@ -165,13 +166,25 @@ const albums = [
 const exists = src => location.protocol==='file:'
   ? new Promise(done => { const t=new Image(); t.onload=()=>done(true); t.onerror=()=>done(false); t.src=src; })
   : fetch(src,{method:'HEAD'}).then(r=>r.ok, ()=>false);
-await Promise.all(albums.map(async a => {
+albums.forEach(a => {
   if(a.photos) return;                          // a hand-written photos list wins
-  const at = n => ({ src:`photos/${a.id}/photo-${String(n).padStart(2,'0')}.jpg`, caption:a.captions?.[n] || '' });
-  a.photos = [];
-  for(let n=1; n<=200 && await exists(at(n).src); n++) a.photos.push(at(n));
-  if(!a.photos.length) a.photos = [1,2,3,4,5].map(at);   // grey placeholders
-}));
+  const at = n => { const f = `${a.id}/photo-${String(n).padStart(2,'0')}`;
+    return { src:`photos/${f}.jpg`, thumb:`thumbs/${f}.webp`, caption:a.captions?.[n] || '' }; };
+  a.photos = [1,2,3,4,5].map(at);               // shown at once
+  a.ready = (async () => {
+    const all = [];
+    for(let n=1; n<=200; n+=10){
+      const batch = Array.from({length:10}, (_,k) => at(n+k));
+      const ok = await Promise.all(batch.map(p => exists(p.src)));
+      const gap = ok.indexOf(false);
+      all.push(...batch.slice(0, gap<0 ? 10 : gap));
+      if(gap>=0) break;
+    }
+    if(all.length) a.photos = all; else a.empty = true;
+    a.counted = true;
+    if(a.countEl) a.countEl.textContent = plural(a.photos.length);
+  })();
+});
 
 const $ = id => document.getElementById(id);
 const el = (tag, cls, parent) => { const n=document.createElement(tag); if(cls)n.className=cls; parent?.append(n); return n; };
@@ -187,11 +200,20 @@ function placeholder(path, i){
 function picture(parent, src, i, alt, lazy){
   const img = el('img','',null);
   img.alt = alt; img.decoding = 'async'; if(lazy) img.loading = 'lazy';
-  img.onerror = () => { img.onerror=null; img.src = placeholder(src,i); };
+  img.onerror = () => {
+    if(src.startsWith('thumbs/') && !img.dataset.full){ img.dataset.full=1; img.src = src.replace('thumbs/','photos/').replace('.webp','.jpg'); }
+    else { img.onerror=null; img.src = placeholder(src,i); }
+  };
   img.src = src; parent.append(img); return img;
 }
 const meta = a => [a.location, a.date].filter(Boolean).join(', ');
 const plural = n => `${n} photograph${n==1?'':'s'}`;
+
+function saveLink(parent, a, i){
+  const l = el('a','save',parent); l.href = a.photos[i].src; l.download = `${a.id}-${i+1}.jpg`;
+  l.textContent = '↓ Save'; l.setAttribute('aria-label','Download photograph '+(i+1));
+  l.onclick = e => e.stopPropagation();
+}
 
 /* Album index */
 albums.forEach((a,i) => {
@@ -201,14 +223,14 @@ albums.forEach((a,i) => {
   else picture(frame, a.cover || a.photos[0]?.thumb || a.photos[0]?.src || '', i, a.title, true);
   el('h3','',card).textContent = a.title;
   el('p','',card).textContent = meta(a);
-  if(a.showCount!==false) el('p','',card).textContent = plural(a.photos.length);
+  if(a.showCount!==false){ a.countEl = el('p','',card); if(!a.ready) a.countEl.textContent = plural(a.photos.length); }
 });
 document.querySelectorAll('[data-scroll]').forEach(a => a.onclick = e => { e.preventDefault(); $('albums').scrollIntoView(); });
 
 /* ========= OPENING STAGE =========
    Each slot: [left %, top %, width vw, depth 0-1]. Depth under .5 sits behind the title. */
 const DESKTOP = [[17,30,17,.7],[81,26,15,.35],[38,22,12,.2],[75,83,17,.85],[24,75,14,.45],[88,66,13,.9],[60,28,10,.6],[7,57,9,.25],[46,82,9,.3],[74,49,8,.15]];
-const MOBILE = [[25,23,38,.7],[74,29,34,.3],[30,76,40,.35],[73,72,36,.85],[52,14,24,.2],[55,87,26,.6]];
+const MOBILE = [[25,23,38,.7],[74,29,34,.3],[30,78,40,.35],[75,78,34,.85],[52,14,24,.2],[55,87,26,.6]];
 const INTENSITY = 1;          // 0 disables movement response
 const slots = innerWidth < 700 ? MOBILE : DESKTOP;
 
@@ -229,6 +251,18 @@ const prints = pool.map(({a,p},i) => {
     s:{ y:still?0:90, z:still?0:-260, rx:0, ry:0, o:still?1:0 }, v:{y:0,z:0,rx:0,ry:0,o:0} };
 });
 
+/* albums with no photos yet: show another album's photos on the first screen instead */
+Promise.all(albums.map(a=>a.ready)).then(() => {
+  let next = 5;
+  pool.forEach((item,i) => {
+    if(item.a.photos.length && item.a.photos[item.p] && !item.a.empty) return;
+    const a = albums.find(x => !x.empty && x.photos.length>next); if(!a) return;
+    item.a = a; item.p = next++;
+    const b = prints[i].b; b.querySelector('img').src = a.photos[item.p].thumb || a.photos[item.p].src;
+    b.onclick = () => { location.hash = a.id; setTimeout(()=>openBox(a,item.p)); };
+  });
+});
+
 const mouse = { x:-1e4, y:-1e4 };
 if(fine){
   $('hero').onpointermove = e => { mouse.x=e.clientX; mouse.y=e.clientY+scrollY; };
@@ -240,7 +274,7 @@ function draw(c){
 }
 let last, clock = 0;
 function frame(now){
-  requestAnimationFrame(frame);
+  const id = requestAnimationFrame(frame);
   const dt = Math.min((now-(last??now))/1000, .05); last = now; clock += dt;
   if($('home').hidden || scrollY > innerHeight || $('box').open) return;
   const steps = Math.ceil(dt*120) || 1, h = dt/steps;
@@ -260,6 +294,7 @@ function frame(now){
     }
     draw(c);
   }
+  if(!fine && clock>4) cancelAnimationFrame(id);
 }
 if(still) prints.forEach(draw); else requestAnimationFrame(frame);
 
@@ -319,6 +354,7 @@ function page(i, cls, parent){              // 0 = cover, then photos, then the 
     snap.setAttribute('aria-label','View '+(p.caption || 'photograph '+i)+' fullscreen');
     snap.onclick = e => { e.stopPropagation(); openBox(a,i-1); };
     el('span','',f).textContent = p.caption || '♡';
+    saveLink(f,a,i-1);
   } else if(i===n+1){ el('span','',f).textContent='to be continued… ♡'; el('span','',f).textContent=a.date; }
   f.onclick = () => turn(cls==='back' || (narrow.matches && i>n) ? -1 : 1);
 }
@@ -384,6 +420,11 @@ function render(){
   albums.filter(x=>x.locked && x!==a).forEach(x => { x.photos.forEach(p=>URL.revokeObjectURL(p.src)); x.photos=[]; });  // lock again on leaving
   if($('pin').open) $('pin').close();
   if(a?.locked && !a.photos.length){ askPin(a); $('home').hidden=false; $('gallery').hidden=true; return; }
+  if(a?.ready && !a.counted){
+    $('home').hidden=true; $('gallery').hidden=false; $('diary').hidden=true; $('grid').replaceChildren();
+    $('name').textContent=a.title; $('crumb').textContent=a.title; $('desc').textContent='Opening…';
+    a.ready.then(() => { if(location.hash==='#'+a.id) render(); }); return;
+  }
   $('home').hidden = !!a; $('gallery').hidden = !a;
   if(!a){ if(id==='albums') $('albums').scrollIntoView({behavior:'instant'}); return; }
   $('crumb').textContent = a.showCount===false ? a.title : `${a.title}, ${plural(a.photos.length)}`;
@@ -394,6 +435,7 @@ function render(){
     const fig = el('figure','',$('grid')), b = el('button','',fig);
     picture(b, p.thumb || p.src, i, p.caption || `${a.title}, photograph ${i+1}`, true);
     b.onclick = () => openBox(a,i);
+    saveLink(fig,a,i);
     if(p.caption) el('figcaption','',fig).textContent = p.caption;
   });
   reveal([$('name'), ...$('grid').children]);
