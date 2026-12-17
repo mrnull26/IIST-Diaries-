@@ -116,7 +116,6 @@ body::after,dialog[open]::after{content:"";position:fixed;inset:-50%;z-index:9;p
 #pin{justify-content:center;align-items:center;gap:14px;text-align:center}
 #pin h2{margin:0}
 #code{font:24px Manrope,sans-serif;text-align:center;letter-spacing:.3em;width:min(280px,80vw);padding:10px;background:var(--surface);color:var(--text);border:1px solid var(--muted);border-radius:8px}
-.save{display:inline-block;font:500 12px Manrope,sans-serif;padding:8px 12px;margin-top:4px;border:1px solid currentColor;border-radius:20px;opacity:.75}
 @media(pointer:coarse){body::after,dialog[open]::after,#glow i::after{display:none}.rv{filter:none}#hero::before{animation:none}}
 </style>
 </head>
@@ -144,11 +143,16 @@ body::after,dialog[open]::after{content:"";position:fixed;inset:-50%;z-index:9;p
   <span><button id="pinok">Unlock</button> <button id="pinno">Cancel</button></span>
 </dialog>
 <dialog id="box" aria-label="Photograph viewer">
-  <div class="bar"><span id="count"></span><span><a id="dl" download>Download</a> <button id="close">Close</button></span></div>
+  <div class="bar"><span id="count"></span><span><button id="close">Close</button></span></div>
   <div id="stage"></div>
   <p id="cap"></p>
   <div class="nav"><button id="prev">Previous</button><button id="next">Next</button></div>
 </dialog>
+<audio id="bgm" src="kissintherainiistdiaries.mp3" loop preload="none" hidden></audio>
+<script>
+/* music starts on the first click; the listener then removes itself */
+document.addEventListener('click', () => document.getElementById('bgm').play().catch(()=>{}), { once:true, capture:true });
+</script>
 <script type="module">
 /* ========= EDIT YOUR ALBUMS HERE =========
    Optional on any photo: caption, thumb (small preview). Optional on album: cover, location, date, description. */
@@ -208,12 +212,6 @@ function picture(parent, src, i, alt, lazy){
 }
 const meta = a => [a.location, a.date].filter(Boolean).join(', ');
 const plural = n => `${n} photograph${n==1?'':'s'}`;
-
-function saveLink(parent, a, i){
-  const l = el('a','save',parent); l.href = a.photos[i].src; l.download = `${a.id}-${i+1}.jpg`;
-  l.textContent = '↓ Save'; l.setAttribute('aria-label','Download photograph '+(i+1));
-  l.onclick = e => e.stopPropagation();
-}
 
 /* Album index */
 albums.forEach((a,i) => {
@@ -354,7 +352,6 @@ function page(i, cls, parent){              // 0 = cover, then photos, then the 
     snap.setAttribute('aria-label','View '+(p.caption || 'photograph '+i)+' fullscreen');
     snap.onclick = e => { e.stopPropagation(); openBox(a,i-1); };
     el('span','',f).textContent = p.caption || '♡';
-    saveLink(f,a,i-1);
   } else if(i===n+1){ el('span','',f).textContent='to be continued… ♡'; el('span','',f).textContent=a.date; }
   f.onclick = () => turn(cls==='back' || (narrow.matches && i>n) ? -1 : 1);
 }
@@ -435,7 +432,6 @@ function render(){
     const fig = el('figure','',$('grid')), b = el('button','',fig);
     picture(b, p.thumb || p.src, i, p.caption || `${a.title}, photograph ${i+1}`, true);
     b.onclick = () => openBox(a,i);
-    saveLink(fig,a,i);
     if(p.caption) el('figcaption','',fig).textContent = p.caption;
   });
   reveal([$('name'), ...$('grid').children]);
@@ -461,8 +457,7 @@ function show(i){
     });
   };
   img.id = 'full'; img.alt = p.caption || `${album.title}, photograph ${at+1}`;
-  $('dl').hidden = false; $('dl').href = p.src; $('dl').download = `${album.id}-${at+1}.jpg`;
-  img.onerror = () => { img.onerror=null; $('dl').hidden = true; img.src = placeholder(p.src,at); };
+  img.onerror = () => { img.onerror=null; img.src = placeholder(p.src,at); };
   $('stage').append(img); img.src = p.src;
   $('count').textContent = album.showCount===false ? '' : `${at+1} / ${album.photos.length}`;
   $('cap').textContent = p.caption || '';
