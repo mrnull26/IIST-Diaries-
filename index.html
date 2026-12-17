@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>IIST Diaries TD</title>
-<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Caveat:wght@500;700&family=Manrope:wght@300;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Bodoni+Moda:opsz,wght@6..96,400&family=Cormorant+Garamond:ital,wght@0,300;1,400&family=Playfair+Display:wght@500&family=Caveat:wght@500;700&family=Manrope:wght@300;500&display=swap" rel="stylesheet">
 <style>
 :root{--background:#080808;--surface:#111;--text:#F2EFE9;--dim:#99958F;--muted:#55514D;--accent:#C8B9A2;--serif:'Libre Caslon Display',Georgia,serif}
 *{margin:0;padding:0;box-sizing:border-box}
@@ -57,14 +57,7 @@ dialog .bar{padding:8px 0}
 /* 12-colour drifting dot glow. Strength: opacity below */
 #glow{position:fixed;inset:0;z-index:6;overflow:hidden;pointer-events:none;opacity:calc(.62*var(--fade,1));
  -webkit-mask:linear-gradient(#000 55%,#0000 90%);mask:linear-gradient(#000 55%,#0000 90%)}
-#glow i{position:absolute;inset:0;overflow:hidden;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cfilter id='b' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeGaussianBlur stdDeviation='1.6'/%3E%3C/filter%3E%3Cpath filter='url(%23b)' d='M-5-5H105V80C92 72 98 62 90 52S97 32 88 20C78 8 70 25 58 17S38 5 27 17S14 10 11 24S3 40 10 53S2 72-5 80Z'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cfilter id='b' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeGaussianBlur stdDeviation='1.6'/%3E%3C/filter%3E%3Cpath filter='url(%23b)' d='M-5-5H105V80C92 72 98 62 90 52S97 32 88 20C78 8 70 25 58 17S38 5 27 17S14 10 11 24S3 40 10 53S2 72-5 80Z'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
-#glow i::before,#glow i::after{content:"";position:absolute;top:0;left:0;bottom:0;right:0}
-#glow i::before{right:-1200px;background:linear-gradient(90deg,#ff9500,#ff6d3f,#ff2e2e,#ff0a54,#ff2d95,#d63cff,#7b3cff,#1f6bff,#00b7ff,#00e0a8,#6ee62a,#ffd000,#ff9500) 0 0/1200px 100%;
- -webkit-mask:radial-gradient(circle,#000 .8px,#0000 1.5px) 0 0/4px 4px;mask:radial-gradient(circle,#000 .8px,#0000 1.5px) 0 0/4px 4px;animation:driftX 30s linear infinite}
-#glow i::after{bottom:-920px;background:linear-gradient(#ff9500,#ff6d3f,#ff2e2e,#ff0a54,#ff2d95,#d63cff,#7b3cff,#1f6bff,#00b7ff,#00e0a8,#6ee62a,#ffd000,#ff9500) 0 0/100% 920px;
- -webkit-mask:radial-gradient(circle,#000 1.1px,#0000 2px) 0 0/8px 8px;mask:radial-gradient(circle,#000 1.1px,#0000 2px) 0 0/8px 8px;animation:driftY 34s linear infinite}
-@keyframes driftX{to{transform:translateX(-1200px)}}
-@keyframes driftY{to{transform:translateY(-920px)}}
+#glow canvas{display:block;width:100%;height:100%}
 body::after,dialog[open]::after{content:"";position:fixed;inset:-50%;z-index:9;pointer-events:none;opacity:.035;animation:grain .8s steps(4) infinite;
  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
 @keyframes grain{25%{transform:translate(2%,-3%)}50%{transform:translate(-3%,1%)}75%{transform:translate(1%,3%)}}
@@ -117,14 +110,45 @@ body::after,dialog[open]::after{content:"";position:fixed;inset:-50%;z-index:9;p
 #pin h2{margin:0}
 #code{font:24px Manrope,sans-serif;text-align:center;letter-spacing:.3em;width:min(280px,80vw);padding:10px;background:var(--surface);color:var(--text);border:1px solid var(--muted);border-radius:8px}
 @media(pointer:coarse){body::after,dialog[open]::after,#glow i::after{display:none}.rv{filter:none}#hero::before{animation:none}}
+.title{animation:none;color:#F1EEE8;font:400 clamp(56px,15.4vw,320px)/1 'Bodoni Moda','Playfair Display',Georgia,serif;letter-spacing:-.025em;font-kerning:normal;text-shadow:0 1px 0 #0008,0 14px 36px #000b}
+.word{display:inline-block;white-space:nowrap}
+.ch{display:inline-block;animation:letter 1.3s cubic-bezier(.19,.8,.22,1) calc(.25s + var(--i)*75ms) backwards}
+@keyframes letter{from{opacity:0;transform:translateY(.3em);clip-path:inset(100% -20% -20% -20%)}to{clip-path:inset(-20% -20% -20% -20%)}}
+.title small{font:italic 400 clamp(19px,2.3vw,38px)/1.3 'Cormorant Garamond',Georgia,serif;margin-top:.5em;color:#C9B8A0;letter-spacing:.02em;animation:fade 1.6s ease 1.5s backwards}
+@media(max-width:700px){.title{font-size:25vw;line-height:.95}}
+.title{font:500 clamp(56px,13vw,270px)/1.05 'Playfair Display',Georgia,serif;letter-spacing:-.015em}
+.title{font:300 clamp(60px,15vw,300px)/1.05 'Cormorant Garamond',Georgia,serif;letter-spacing:0}
+@media(max-width:700px){.title{font-size:29vw;line-height:.95}}
+.title:not(.go) .ch,.title:not(.go) small{opacity:0}
+.ch{position:relative;z-index:1;animation:none}
+.go .ch{animation:type .01s steps(1) calc(.3s + var(--i)*.17s) backwards}
+@keyframes type{from{opacity:0}}
+.ch::after{content:"";position:absolute;right:-.03em;top:.16em;height:.74em;width:2px;background:#F1EEE8;opacity:0}
+.go .ch::after{animation:caret .17s calc(.3s + var(--i)*.17s)}
+.go .word:last-child .ch:last-child::after{animation:caret .5s calc(.3s + var(--i)*.17s) 5}
+@keyframes caret{0%,60%{opacity:1}61%,100%{opacity:0}}
+.title small{animation-delay:2.6s}
+.garden{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.garden.front{z-index:2}
+.garden *{transform-box:fill-box;transform-origin:center}
+.vine{fill:none;stroke:#a3b08a;stroke-width:1.5;stroke-linecap:round;stroke-dasharray:1;animation:draw 1.4s ease var(--d) backwards}
+@keyframes draw{from{stroke-dashoffset:1;opacity:0}}
+.bloom{animation:bloom .9s cubic-bezier(.2,.8,.3,1.2) var(--d) backwards}
+@keyframes bloom{from{opacity:0;transform:scale(0) rotate(-90deg)}}
+.fly{animation:bloom .8s var(--d) backwards,drift var(--t) ease-in-out var(--d) infinite alternate}
+@keyframes drift{to{transform:translate(var(--x),var(--y)) rotate(12deg)}}
+.wing{animation:flap .28s ease-in-out infinite alternate}
+@keyframes flap{to{transform:scaleX(.3)}}
+.grown .vine,.grown .bloom{animation:none}
+@media(max-width:700px){.title{font-size:25vw;line-height:1}}
 </style>
 </head>
 <body>
-<div id="glow" aria-hidden="true"><i></i></div>
+<div id="glow" aria-hidden="true"><canvas id="wave"></canvas></div>
 <div id="home" class="view">
   <header id="hero">
     <nav class="bar"><span>IIST Diaries TD</span><a href="#albums" data-scroll>Albums</a></nav>
-    <h1 class="title">IIST Diaries<small>Captured in time, held forever &lt;3</small></h1>
+    <h1 class="title" aria-label="IIST Diaries. Captured in time, held forever"><span aria-hidden="true"><span class="word"><span class="ch" style="--i:0">I</span><span class="ch" style="--i:1">I</span><span class="ch" style="--i:2">S</span><span class="ch" style="--i:3">T</span></span> <span class="word"><span class="ch" style="--i:4">D</span><span class="ch" style="--i:5">i</span><span class="ch" style="--i:6">a</span><span class="ch" style="--i:7">r</span><span class="ch" style="--i:8">i</span><span class="ch" style="--i:9">e</span><span class="ch" style="--i:10">s</span></span></span><small>Captured in time, held forever &lt;3</small></h1>
     <div class="foot"><span></span><a href="#albums" data-scroll>Scroll to explore</a></div>
   </header>
   <main id="albums"><h2>The collection</h2><div id="index"></div></main>
@@ -152,6 +176,114 @@ body::after,dialog[open]::after{content:"";position:fixed;inset:-50%;z-index:9;p
 <script>
 /* music starts on the first click; the listener then removes itself */
 document.addEventListener('click', () => document.getElementById('bgm').play().catch(()=>{}), { once:true, capture:true });
+</script>
+<script>
+/* Flowing edge wave (top and sides). Colours and thickness are set here. */
+(() => {
+  const cv = document.getElementById('wave'), c = cv.getContext('2d'), glow = cv.parentNode;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const COLORS = ['#3b0f63','#7b2cbf','#a66cff','#6d1f4b','#8e2442','#3b0f63'];
+  const dot = document.createElement('canvas'); dot.width = dot.height = 5;
+  const dc = dot.getContext('2d'); dc.arc(2.5,2.5,1.5,0,7); dc.fill();
+  let W, H, last = 0;
+  const size = () => { W = cv.width = innerWidth; H = cv.height = innerHeight; if(still) paint(0); };
+  function contour(t, depth, phase){
+    const pts = [];
+    for(let i=0;i<=150;i++){
+      const u = i/150, th = Math.PI*(.82 + 1.36*u), x = Math.cos(th), y = Math.sin(th);
+      const d = depth*(1 + .5*Math.sin(u*17 - t*1.5 + phase) + .3*Math.sin(u*31 + t*2.1 + phase*2));
+      pts.push([W/2 + (W/2-d)*Math.sign(x)*Math.abs(x)**.3, H/2 + (H/2-d)*Math.sign(y)*Math.abs(y)**.3]);
+    }
+    return pts;
+  }
+  const trace = p => p.forEach(([x,y],i) => i ? c.lineTo(x,y) : c.moveTo(x,y));
+  function paint(t){
+    c.clearRect(0,0,W,H);
+    const x = -W + (t*90)%W, g = c.createLinearGradient(x,0,x+2*W,H*.4);
+    for(let k=0;k<11;k++) g.addColorStop(k/10, COLORS[k%5]);
+    const base = Math.max(22, Math.min(W,H)*.075);
+    const layers = [[1.7,0,.35],[1.15,2.1,.5],[.7,4.2,.8]].map(([m,ph,al]) => [contour(t,base*m,ph),al]);
+    c.fillStyle = g;
+    for(const [p,al] of layers){
+      c.globalAlpha = al; c.beginPath(); trace(p);
+      c.lineTo(W+9,H); c.lineTo(W+9,-9); c.lineTo(-9,-9); c.lineTo(-9,H); c.fill();
+    }
+    c.globalAlpha = 1; c.globalCompositeOperation = 'destination-in';
+    c.fillStyle = c.createPattern(dot,'repeat'); c.fillRect(0,0,W,H);
+    c.globalCompositeOperation = 'source-over'; c.strokeStyle = g;
+    for(const [p,al] of layers){ c.globalAlpha = al; c.lineWidth = 1.6; c.beginPath(); trace(p); c.stroke(); }
+    c.globalAlpha = 1;
+  }
+  function loop(now){
+    requestAnimationFrame(loop);
+    if(now-last < 33 || glow.style.visibility==='hidden') return;   // 30 fps, idle when faded
+    last = now; paint(now/1000);
+  }
+  addEventListener('resize', size); size();
+  if(!still) requestAnimationFrame(loop);
+})();
+</script>
+<script>
+/* Typed title with a vine of tiny flowers and butterflies */
+(() => {
+  const title = document.querySelector('.title'), NS = 'http://www.w3.org/2000/svg';
+  const PETALS = ['#f2779a','#e2556f','#c77dff','#9d6bd8','#f6b4c8','#f4a259','#a8325e'];
+  const rnd = (a,b) => a + Math.random()*(b-a), pick = a => a[Math.random()*a.length|0];
+  const node = (tag, at, parent) => { const n = document.createElementNS(NS,tag); for(const k in at) n.setAttribute(k,at[k]); parent.append(n); return n; };
+  let back, front, width;
+  function grow(){
+    back?.remove(); front?.remove(); width = innerWidth;
+    back = node('svg',{class:'garden','aria-hidden':'true'},title); front = node('svg',{class:'garden front','aria-hidden':'true'},title);
+    const u = Math.max(.55, parseFloat(getComputedStyle(title).fontSize)/190);
+    title.querySelectorAll('.ch').forEach((ch,i) => {
+      const x = ch.offsetLeft, w = ch.offsetWidth, top = ch.offsetTop + ch.offsetHeight*.2, bottom = ch.offsetTop + ch.offsetHeight*.82;
+      const delay = .4 + i*.17, y = i%2 ? top : bottom, dir = i%2 ? -1 : 1;
+      node('path',{class:'vine',pathLength:1,style:`--d:${delay}s`,
+        d:`M${x-8*u},${y} C${x+w*.3},${y+34*u*dir} ${x+w*.7},${y-26*u*dir} ${x+w+10*u},${y+8*u*dir} q${12*u},${14*u*dir} ${-4*u},${18*u*dir}`},back);
+      for(let k=0;k<6;k++){
+        const fx = x + rnd(-6,w+6), fy = (k%2 ? top - rnd(0,30)*u : bottom + rnd(0,26)*u), r = rnd(4.5,8)*u, d = delay + rnd(.1,.9);
+        const spot = node('g',{transform:`translate(${fx},${fy})`},front);
+        const flower = node('g',{class:'bloom',style:`--d:${d}s`},spot), color = pick(PETALS);
+        for(let p=0;p<5;p++) node('ellipse',{cx:0,cy:-r*.75,rx:r*.55,ry:r*.8,fill:color,transform:`rotate(${p*72})`},flower);
+        node('circle',{r:r*.38,fill:'#ffd98a'},flower);
+        if(k%3===0) node('path',{class:'bloom',style:`--d:${d}s`,fill:'#8f9c78',d:`M0,0 q${9*u},${-9*u} ${17*u},${-2*u} q${-8*u},${9*u} ${-17*u},${2*u}`},node('g',{transform:`translate(${fx},${fy+dir*6*u}) rotate(${rnd(0,360)})`},back));
+      }
+      for(let k=0;k<2;k++){
+        const bx = x + rnd(0,w), by = k ? top - rnd(30,75)*u : bottom + rnd(14,48)*u, z = rnd(1,1.5)*u;
+        const spot = node('g',{transform:`translate(${bx},${by}) rotate(${rnd(-25,25)}) scale(${z})`},front);
+        const fly = node('g',{class:'fly',style:`--d:${delay+.6}s;--t:${rnd(2.5,5)}s;--x:${rnd(-18,18)}px;--y:${rnd(-20,8)}px`},spot);
+        const wing = node('g',{class:'wing'},fly);
+        node('path',{fill:pick(PETALS),d:'M0,0 C-3,-11 -13,-11 -11,-3 C-10,1 -4,1 0,0 C-9,1 -9,11 -3,8 C-1,6 0,3 0,0 C0,3 1,6 3,8 C9,11 9,1 0,0 C4,1 10,1 11,-3 C13,-11 3,-11 0,0Z'},wing);
+        node('path',{stroke:'#F1EEE8','stroke-width':1.2,fill:'none',d:'M0,-3V6M0,-3l-3,-4M0,-3l3,-4'},fly);
+      }
+    });
+  }
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let flown = false, closed = false;
+  function flyAway(){                          // butterflies leave slowly, each its own way
+    flown = true;
+    front.querySelectorAll('.fly').forEach(fly => {
+      const wrap = node('g',{},fly.parentNode); wrap.append(fly);
+      const angle = rnd(0,Math.PI*2), far = still ? 0 : Math.max(innerWidth,innerHeight)*rnd(.5,.9);
+      const to = (k,turn) => `translate(${Math.cos(angle)*far*k + rnd(-40,40)*turn}px,${Math.sin(angle)*far*k + rnd(-40,40)*turn}px)`;
+      wrap.animate([{transform:'translate(0,0)',opacity:1},{transform:to(.4,1),opacity:1},{transform:to(1,0),opacity:0}],
+        {duration:rnd(7000,11000),delay:rnd(0,1500),easing:'ease-in-out',fill:'forwards'}).onfinish = () => wrap.remove();
+    });
+  }
+  function closeUp(){                          // flowers fold shut, leaves and vines fade
+    closed = true;
+    const timing = () => ({duration:rnd(3500,5000),delay:rnd(0,3000),easing:'ease-in-out',fill:'forwards'});
+    [back,front].forEach(svg => {
+      svg.querySelectorAll('.bloom:not(.fly)').forEach(n => n.animate([{transform:'none',opacity:1},{transform:still?'none':'rotate(120deg) scale(0)',opacity:0}],timing()));
+      svg.querySelectorAll('.vine').forEach(n => n.animate([{strokeDashoffset:0,opacity:1},{strokeDashoffset:still?0:1,opacity:0}],timing()));
+    });
+    setTimeout(() => { back.remove(); front.remove(); }, 8500);
+  }
+  const start = () => { if(title.classList.contains('go')) return; grow(); title.classList.add('go'); setTimeout(flyAway,5000); setTimeout(closeUp,30000); };
+  document.fonts.load("300 100px 'Cormorant Garamond'").then(start, start);
+  setTimeout(start, 1500);
+  addEventListener('resize', () => { if(!closed && innerWidth!==width && title.classList.contains('go') && title.offsetWidth){ grow(); back.classList.add('grown'); front.classList.add('grown'); if(flown) front.querySelectorAll('.fly').forEach(n=>n.remove()); } });
+})();
 </script>
 <script type="module">
 /* ========= EDIT YOUR ALBUMS HERE =========
