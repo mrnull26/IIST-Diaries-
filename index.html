@@ -117,8 +117,9 @@ body::after,dialog[open]::after{content:"";position:fixed;inset:-50%;z-index:9;p
 .title small{font:italic 400 clamp(19px,2.3vw,38px)/1.3 'Cormorant Garamond',Georgia,serif;margin-top:.5em;color:#C9B8A0;letter-spacing:.02em;animation:fade 1.6s ease 1.5s backwards}
 @media(max-width:700px){.title{font-size:25vw;line-height:.95}}
 .title{font:500 clamp(56px,13vw,270px)/1.05 'Playfair Display',Georgia,serif;letter-spacing:-.015em}
-.title{font:300 clamp(60px,15vw,300px)/1.05 'Cormorant Garamond',Georgia,serif;letter-spacing:0}
-@media(max-width:700px){.title{font-size:29vw;line-height:.95}}
+.title{font:300 clamp(56px,12.5vw,250px)/1.05 'Cormorant Garamond',Georgia,serif;letter-spacing:0}
+@media(max-width:700px){.title{font-size:26vw;line-height:.95}}
+.title{z-index:4}
 .title:not(.go) .ch,.title:not(.go) small{opacity:0}
 .ch{position:relative;z-index:1;animation:none}
 .go .ch{animation:type .01s steps(1) calc(.3s + var(--i)*.17s) backwards}
